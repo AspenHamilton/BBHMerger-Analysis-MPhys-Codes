@@ -2,7 +2,7 @@
 """
 Created on Tue Jun 30 10:27:48 2026
 
-@author: emily
+@author: Aspen
 """
 
 import numpy as np
