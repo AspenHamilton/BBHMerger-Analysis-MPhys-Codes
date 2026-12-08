@@ -4,6 +4,7 @@ Created on Tue Aug 11 12:30:06 2026
 
 @author: Aspen
 """
+# A MODULE FOR THE AGNOSTIC METHOD TO CALCULATE M, N, AND Q FOR 2 MODES
 
 import numpy as np
 from numpy import linalg as la
