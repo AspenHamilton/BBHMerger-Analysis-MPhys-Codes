@@ -4,6 +4,7 @@ Created on Fri Oct  2 10:54:09 2026
 
 @author: Aspen
 """
+#A CODE TO SIMULATE A SIGNAL THEN ANALYSE IT WITH THE DQ-STATISTIC
 
 import numpy as np
 from astropy.constants import c, G, M_sun
@@ -23,7 +24,7 @@ Ms = (Mo*M_sun.value*G.value)/(c.value**3) #mass of the BH in seconds
 #Signal Modes
 numsig = int(sys.argv[1]) #number of modes
 x = int(sys.argv[2]) #which second mode
-multi = int(sys.argv[3]) #which amplitude case 1=1, 2=0.5
+mult = float(sys.argv[3]) #which amplitude case 
 if numsig==1:
     sigmode = np.array([ modes[0] ])
 if numsig==2:
@@ -52,7 +53,7 @@ while i<len(modes):
 f = om.real/(2*np.pi*Ms) #frequency
 ta = -Ms/(om.imag) #damping time
 
-fmax = np.max(f)+50
+fmax = np.max(f)+50 #serach range chosen
 fmin = np.min(f)-50
 tamax = np.max(ta)*10**(3)+2
 tamin = np.min(ta)*10**(3)-1
@@ -61,10 +62,6 @@ fran = np.linspace(fmin, fmax, 40)
 taran = np.linspace(tamin, tamax, 20)*10**(-3)
 
 #DEFINING AMPLITUDES OF MODES
-if multi==1:
-    mult=1
-if multi==2:
-    mult=0.5
     
 ph1 = np.pi/3.3
 ph2 = np.pi/4.4
