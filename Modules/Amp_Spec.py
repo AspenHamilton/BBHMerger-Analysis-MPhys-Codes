@@ -4,6 +4,7 @@ Created on Wed Jul  1 14:24:20 2026
 
 @author: Aspen
 """
+# MODULE FOR FINDING THE AMPLITUDE SPECTRUM OF DATA
 
 import numpy as np
 import scipy
@@ -26,7 +27,7 @@ def AmpSpec(data,dt):
     C = np.fft.fft(data, n) #transform of the signal
     A = abs(C[0:int(n/2)]) #absolute value of C (FFT is symmetric so only take half)
     v = np.arange(0, n/2)/(n*dt) #frequency range to be plot over
-    spec = np.array([np.log10(A), v])
+    spec = np.array([np.log10(A), v]) # spectrum and frequency to plot
     
     peaks = scipy.signal.find_peaks(np.log10(A))[0]
     valpeak = np.zeros((2,len(peaks)))
@@ -44,5 +45,5 @@ def AmpSpec(data,dt):
             Peak = np.append(Peak, i)
         i=i+1
 
-    peak = valpeak[1,Peak]
+    peak = valpeak[1,Peak] # frequency at which peaks occur
     return spec, peak
