@@ -113,7 +113,7 @@ if num==3:
     opout = np.zeros((loop*len(dsnrran),12))
     #Amp Columns are: A1est1, A1est2, A1est3, A2est1, A2est2, A2est3
 
-#%% LOOP
+# LOOP
 j=0
 while j<len(dsnrran):
     dsnr = int(dsnrran[j])
@@ -258,7 +258,7 @@ while j<len(dsnrran):
         i=i+1
     j=j+1
 
-#%% PUT IN CSV FILE
+# PUT IN CSV FILE
 
 if num==1:
     header = 'Calc_SNR, EstMass, EstSpin, Qmax, Q1max, DQmax, A1est, A2est'
@@ -294,7 +294,7 @@ if num==3:
         headerin = 'Desired_SNR, SigM, Siga, A1new1, A1new2, SigA11, SigA12'
         np.savetxt(f'Input_Filter{mode[0]}{mode[1]}{mode[2]}_{np.min(dsnrran)}-{np.max(dsnrran)}_{loop}_{Mo}_{aBH}.csv', opin, delimiter=',', header=headerin, comments='')
 
-#%% PLOTTING FOR SINGLE OUTCOME
+# PLOTTING FOR SINGLE OUTCOME
 
 if len(dsnrran)==1 and loop==1:
     #PLOT Q
