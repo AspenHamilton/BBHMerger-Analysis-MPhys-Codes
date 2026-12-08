@@ -32,9 +32,6 @@ MsoMin = 40 #MINIMUM MASS TO TEST
 MsoMax = 100 #MAXIMUM MASS TO TEST
 aBHmin = 0 #MINIMUM SPIN TO TEST
 aBHmax = 1 #MAXIMUM SPIN TO TEST
-
-
-
 Mstep = (MsoMax-MsoMin)/10
 astep = (aBHmax-aBHmin)/10
 Msoran = np.arange(MsoMin, MsoMax, Mstep)
@@ -114,7 +111,7 @@ if num==3:
     opout = np.zeros((loop*len(dsnrran),12))
     #Amp Columns are: A1est1, A1est2, A1est3, A2est1, A2est2, A2est3
 
-#%% LOOP
+# LOOP
 j=0
 while j<len(dsnrran):
     dsnr = int(dsnrran[j])
@@ -222,7 +219,7 @@ while j<len(dsnrran):
         
         i=i+1
     j=j+1
-#%% PUT IN CSV FILE
+# PUT IN CSV FILE
 
 if num==1:
     header = 'Calc_SNR, EstMass, EstSpin, Qmax, Q1max, DQmax, A1est, A2est'
@@ -240,7 +237,7 @@ if num==3:
     headerin = 'Desired_SNR, SigM, Siga, A1new1, A1new2, A1new3, A2new1, A2new2, A2new3, SigA11, SigA12, SigA13, SigA21, SigA22, SigA23'
     np.savetxt(f'NoiseInput_{mode[0]}_{mode[1]}_{mode[2]}_{MsoMin}-{MsoMax}_{aBHmin}-{aBHmax}_{loop}_{Mo}_{aBH}.csv', opin, delimiter=',', header=headerin, comments='')
 
-#%% PLOTTING FOR SINGLE OUTCOME
+# PLOTTING FOR SINGLE OUTCOME
 
 if len(dsnrran)==1 and loop==1:
     #PLOT Q
