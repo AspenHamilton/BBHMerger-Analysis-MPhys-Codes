@@ -4,6 +4,7 @@ Created on Mon Jun 29 16:33:07 2026
 
 @author: Aspen
 """
+# A MODULE FOR THE KERR METHOD TO CALCULATE M, N, AND Q
 
 import numpy as np
 from numpy import linalg as la
@@ -67,7 +68,7 @@ def Qstat(modearr, Ms, aBH, data, f, ta, t):
         k=k+1
     return Q
 
-def Qstat1(Ms, aBH, data, t): 
+def Qstat1(Ms, aBH, data, t): # for only the fundamental mode with one set of parameters
     omega = w(np.array([2,2,0]),aBH)
     f = omega.real/(2*np.pi*Ms) #frequency
     ta = -Ms/(omega.imag) #damping time
