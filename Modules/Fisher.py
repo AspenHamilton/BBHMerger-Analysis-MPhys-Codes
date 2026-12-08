@@ -4,13 +4,14 @@ Created on Tue Jun 30 10:27:48 2026
 
 @author: Aspen
 """
+# MODULE TO CALCULATE THE STANDARD DEVIATIONS OF PARAMETERS FOR THE KERR OR AGNOSTIC METHODS AND THE SNR OF A SIGNAL
 
 import numpy as np
 from numpy import linalg as la
 from astropy.constants import c, G, M_sun
 from omega import w,hc,hs
 
-def isnr(modearr, t, ta, f, A1, A2):
+def isnr(modearr, t, ta, f, A1, A2): # SNR of the signal
     hc1 = hc(t, ta[0], f[0])
     hs1 = hs(t, ta[0], f[0])
 
@@ -48,7 +49,7 @@ def isnr(modearr, t, ta, f, A1, A2):
     return snr
     
 
-def FishMa(modearr, t, ta, f, dsnr, Ms, aBH, dt, A1, A2):
+def FishMa(modearr, t, ta, f, dsnr, Ms, aBH, dt, A1, A2): # standard deviations of mass, spin, and amplitudes for up to 3 modes
 
     #MATRIX OF hc, hs, Sw, AND So to simplify process later
 
@@ -57,15 +58,15 @@ def FishMa(modearr, t, ta, f, dsnr, Ms, aBH, dt, A1, A2):
     so1 = -t*(A1[0]*hc1+A2[0]*hs1)/dt
     sw1 = t*(A2[0]*hc1-A1[0]*hs1)/dt
 
-    if len(modearr)==1:
+    if len(modearr)==1: # if one mode
         d = np.array([hc1, hs1, so1, sw1])
-    if len(modearr)==2:
+    if len(modearr)==2: # if 2 modes
         hc2 = hc(t, ta[1], f[1])
         hs2 = hs(t, ta[1], f[1])
         so2 = -t*(A1[1]*hc2+A2[1]*hs2)/dt
         sw2 = t*(A2[1]*hc2-A1[1]*hs2)/dt
         d = np.array([hc1, hs1, hc2, hs2, so1, sw1, so2, sw2])
-    if len(modearr)==3:
+    if len(modearr)==3: # if 3 modes
         hc2 = hc(t, ta[1], f[1])
         hs2 = hs(t, ta[1], f[1])
         so2 = -t*(A1[1]*hc2+A2[1]*hs2)/dt
@@ -94,7 +95,7 @@ def FishMa(modearr, t, ta, f, dsnr, Ms, aBH, dt, A1, A2):
             k=k+1
         j=j+1
 
-    #FINDING jf AND j - no simple way to dp this. this is most efficient
+    #FINDING jf AND j
 
     j = np.zeros((N,int((N/2)+2)))
 
@@ -219,7 +220,7 @@ def FishMa(modearr, t, ta, f, dsnr, Ms, aBH, dt, A1, A2):
     return sigM, siga, sigA1, sigA2
 
 
-def Fishft(t, ta, f, dsnr, A1, A2):
+def Fishft(t, ta, f, dsnr, A1, A2): # standard deviations of frequency, damping time, and amplitudes for 2 modes
 
     #MATRIX OF hc, hs, Sw, AND So to simplify process later
 
@@ -292,7 +293,7 @@ def Fishft(t, ta, f, dsnr, A1, A2):
     
     return sigf1, sigta1, sigf2, sigta2, sigA1, sigA2
 
-def Fishftall(t, ta, f, dsnr, A1, A2):
+def Fishftall(t, ta, f, dsnr, A1, A2): # standard deviations of frequency, damping time, and amplitudes for up to 3 modes
     num = len(ta)
     #MATRIX OF hc, hs, Sw, AND So to simplify process later
 
