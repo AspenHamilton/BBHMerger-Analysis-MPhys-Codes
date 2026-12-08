@@ -4,6 +4,7 @@ Created on Tue Aug 11 12:30:06 2026
 
 @author: Aspen
 """
+# A MODULE FOR THE KERR METHOD TO CALCULATE M, N, AND Q FOR UP TO 3 MODES
 
 import numpy as np
 from numpy import linalg as la
@@ -216,7 +217,7 @@ def MN3(fest1, taest1, fest2, taest2, fest3, taest3, data, time):
 
 
 
-def Qftstat1(f,ta,data,time):
+def Qftstat1(f,ta,data,time): # Q for only the fundamental mode at one set of parameters
     #CALCULATING Q
     h = np.zeros((2,len(time)))
     N = np.zeros((1,2))
