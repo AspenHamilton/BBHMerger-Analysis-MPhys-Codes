@@ -39,7 +39,7 @@ while i<len(modes):
 f = om.real/(2*np.pi*Ms) #frequency
 ta = -Ms/(om.imag) #damping time
 
-fmax = np.max(f)+50
+fmax = np.max(f)+50 #search range chosen
 fmin = np.min(f)-50
 tamax = np.max(ta)*10**(3)+2
 tamin = np.min(ta)*10**(3)-1
@@ -49,7 +49,6 @@ tastep = (tamax-tamin)/20
 fran = np.arange(fmin, fmax+fstep, fstep)
 taran = np.arange(tamin, tamax+tastep, tastep)*10**(-3)
 
-#%%
 # GENERATE THE SIGNAL
 i=0
 omega = np.array([])
@@ -68,7 +67,6 @@ A1 = np.array([np.cos(ph1), mult*np.cos(ph2)]) #amplitude, A+
 A2 = np.array([np.sin(ph1), mult*np.sin(ph2)]) #amplitude, A- 
 
 #FULL SIGNAL
-
 tmax = np.max(tasig)*5
 dt = 1/(2**12)
 t = np.arange(0, tmax, dt) 
@@ -182,7 +180,7 @@ while j<len(dsnrran):
         i=i+1
     j=j+1
 
-#%% PUT IN CSV FILE
+# PUT IN CSV FILE
 
 header = 'Calc_SNR, Qmax, f1(Hz), ta1(ms), f2(Hz), ta2(ms), A1est1, A1est2, A2est1, A2est2'
 np.savetxt(f'ftOutput_{sigmode[0]}{sigmode[1]}_{np.min(dsnrran)}-{np.max(dsnrran)}_{loop}_{Mo}_{aBH}.csv', opout, delimiter=',', header=header, comments='')
