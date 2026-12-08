@@ -4,6 +4,7 @@ Created on Fri Aug 21 15:16:50 2026
 
 @author: Aspen
 """
+#A CODE TO SIMULATE NOISE THEN ANALYSE IT WITH THE Q-STATISTIC
 
 import numpy as np
 from numpy import linalg as la
@@ -27,7 +28,7 @@ while i<len(modes):
 f = om.real/(2*np.pi*Ms) #frequency
 ta = -Ms/(om.imag) #damping time
 
-fmax = np.max(f)+50
+fmax = np.max(f)+50 #search range chosen
 fmin = np.min(f)-50
 tamax = np.max(ta)*10**(3)+2
 tamin = np.min(ta)*10**(3)-1
