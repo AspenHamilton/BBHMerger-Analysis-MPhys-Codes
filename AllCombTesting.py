@@ -4,6 +4,7 @@ Created on Thu Aug 20 14:31:17 2026
 
 @author: Aspen 
 """
+# A CODE TO ANALYSE A SIMULATED RINGDOWN SIGNAL WITH A FULL METHOD COMBINING THE KERR AND AGNOSTIC METHODS
 
 import numpy as np
 from numpy import linalg as la
@@ -13,15 +14,15 @@ from Qft import Qft, MN
 from MN import Mmat, Nmat, Qstat, Qstat1
 from Fisher import isnr
 
-loop = 1000
+loop = 1000 # number of times to repeat simulation
 
 # Choosing black hole parameters - EDIT AS NEEDED
-Mo = 68.343
-aBH = 0.68
-Ms = (Mo*M_sun.value*G.value)/(c.value**3) #mass of the BH in seconds
+Mo = 68.343 # mass of remnant BH in solar masses
+aBH = 0.68 # spin of remnant BH
+Ms = (Mo*M_sun.value*G.value)/(c.value**3) # Mo in seconds
 
-dsnrran = np.arange(5,55,5) #range of SNRs to trial
-noi = 1 #0=clean, 1=noisy
+dsnrran = np.arange(5,55,5) # range of SNRs to trial
+noi = 1 #0=clean, 1=noisy # deciding whether to include noise in simulations
 
 modes = np.array([ [2,2,0], [2,2,1], [2,1,0], [2,0,0], [3,3,0], [3,2,0], [4,4,0] ])
 
@@ -34,7 +35,7 @@ while i<len(modes):
 f = om.real/(2*np.pi*Ms) #frequency
 ta = -Ms/(om.imag) #damping time
 
-fmax = np.max(f)+50
+fmax = np.max(f)+50 # frequency and damping time ranges to search
 fmin = np.min(f)-50
 tamax = np.max(ta)*10**(3)+2
 tamin = np.min(ta)*10**(3)-1
@@ -44,7 +45,7 @@ tastep = (tamax-tamin)/20
 fran = np.arange(fmin, fmax+fstep, fstep)
 taran = np.arange(tamin, tamax+tastep, tastep)*10**(-3)
 
-MsoMin = Mo-50 #change depending on data
+MsoMin = Mo-50 # mass and spin ranges to search
 MsoMax = Mo+50
 if MsoMin<=0:
     MsoMin = 1
@@ -61,7 +62,7 @@ Msran = (Msoran*M_sun.value*G.value)/(c.value**3)
 aBHran = np.arange(aBHmin, aBHmax, astep)
 
 y=1
-while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
+while y<3:      # DO FOR HALF AMPLITUDE AND STANDARD
     mult = y/2
     
     ph1 = np.pi/3.3
@@ -70,18 +71,18 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
     A2 = np.array([np.sin(ph1), mult*np.sin(ph2)]) #amplitude, A- 
 
     p=1
-    while p<len(modes):     #DOR FOR ALL MODE COMBINATIONS (need fund)
+    while p<len(modes):     #DOR FOR ALL 2-MODE COMBINATIONS
         print(f"y={y}, p={p}")
         sigm1 = 0
         sigm2 = p
-        sigmode = np.array([ modes[sigm1], modes[sigm2] ])
+        sigmode = np.array([ modes[sigm1], modes[sigm2] ]) # modes of the signal
         numsig = 2
         
-        fsig = np.array([f[sigm1],f[sigm2]]) #frequency
-        tasig = np.array([ta[sigm1],ta[sigm2]]) #damping time
+        fsig = np.array([f[sigm1],f[sigm2]]) # frequency of signal
+        tasig = np.array([ta[sigm1],ta[sigm2]]) # damping time of signal
         
-        #FULL SIGNAL
-        tmax = np.max(tasig)*5
+        #FULL SIGNAL SIMULATION
+        tmax = np.max(tasig)*5 # length of the signal
         dt = 1/(2**12)
         t = np.arange(0, tmax, dt) 
 
@@ -93,12 +94,12 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
 
         data = np.array([signal, t])
         
-        opin = np.zeros((len(dsnrran), 7))
-        opout = np.zeros((loop*len(dsnrran), 31))
+        opin = np.zeros((len(dsnrran), 7)) # storing input values
+        opout = np.zeros((loop*len(dsnrran), 31)) # storing output values
         
         z=0
-        while z<len(dsnrran):
-            dsnr = dsnrran[z]
+        while z<len(dsnrran): # for all SNRs
+            dsnr = dsnrran[z] # desired SNR
             
             #SCALING AMPLITUDES TO DESIRED SNR
             sc = dsnr/isnr(sigmode, t, tasig, fsig, A1, A2)
@@ -115,7 +116,7 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
             opin[z,6] = A2new[1]
             
             x=0
-            while x<loop:
+            while x<loop: # number of simulations
                 row = x+z*loop
                 
                 #MAKING NOISY DATA
@@ -123,7 +124,7 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
                 noisy = sigscale + noise #noisy signal
                 scdata = np.array([sigscale, noisy, t])
                 
-                #SEARCHING FOR WHICH MODES TO USE AS FILTER
+                #SEARCHING FOR WHICH MODES TO USE AS FILTER - agnostic method
                 
                 #CALCULATE Q
                 Q = Qft(fran, taran, scdata[noi], scdata[2])
@@ -142,7 +143,7 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
                 CalcSNR0 = np.sqrt(2*Qmax-2*numsig) 
 
                 M, N = MN(f1, ta1*10**(-3), f2, ta2*10**(-3), scdata[noi], scdata[2])
-                ampest0 = (la.inv(M)@np.transpose(N))[:,0]
+                ampest0 = (la.inv(M)@np.transpose(N))[:,0] # amplitude estimate
 
                 opout[row,0] = CalcSNR0
                 opout[row,1] = Qmax
@@ -155,24 +156,24 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
                 opout[row,8] = ampest0[1]
                 opout[row,9] = ampest0[3]
 
-                #FIGURE OPUT HOW TO ASSIGN f AND tau TO MODES
+                #ASSIGN f AND tau TO MODES
 
-                f1diff = abs(f1-f)
+                f1diff = abs(f1-f) # difference from mode values
                 f2diff = abs(f2-f)
                 ta1diff = abs(ta1-(ta*10**3))
                 ta2diff = abs(ta2-(ta*10**3))
 
-                fm1est = np.argmin(f1diff)
+                fm1est = np.argmin(f1diff) # mode with smallest difference
                 fm2est = np.argmin(f2diff)
                 tam1est = np.argmin(ta1diff)
                 tam2est = np.argmin(ta2diff)
 
-                if fm1est==tam1est:
+                if fm1est==tam1est: # select mode if f and tau match
                     m1=fm1est
                 if fm2est==tam2est:
                     m2=fm2est
 
-                if fm1est!=tam1est:
+                if fm1est!=tam1est: # if f and tau do not match, find percentage difference
                     f1norm = f1diff[fm1est]/f[fm1est]
                     ta1norm = ta1diff[tam1est]/(ta[tam1est]*10**3)
                     if f1norm<=ta1norm:
@@ -190,10 +191,10 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
                 opout[row,10] = m1
                 opout[row,11] = m2                
 
-                if m1==m2 and m1==0:
+                if m1==m2 and m1==0: # if fundamental mode chosen for m1 and m2
                     m2=1
 
-                if m1!=0 and m2!=0:
+                if m1!=0 and m2!=0: # if fundamnetal mode not chosen
                     if m2==1 or m2==2:
                         m2=0
                     else:
@@ -203,7 +204,7 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
                 opout[row,12] = m1
                 opout[row,13] = m2
 
-                #ANALYSE WITH THESE MODES FOR PARAMETERS
+                #ANALYSE WITH THESE MODES FOR PARAMETERS - Kerr method
 
                 #CALCULATING FREQUNCY AND DAMPING TIME FOR RANGE OF MASSES AND SPINS
                 fran1, taran1 = ftran(mode,Msran,aBHran)
@@ -233,7 +234,7 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
                 Mmax = Mmat(mode, fest, taest, scdata[2])
                 Nmax = Nmat(mode, scdata[noi], fest, taest, scdata[2])
 
-                ampest1 = (la.inv(Mmax)@Nmax)[:,0]
+                ampest1 = (la.inv(Mmax)@Nmax)[:,0] # amplitude estimate
 
                 #DIFFERENCE STATISTIC
                 Q1max = Qstat1((Mest*M_sun.value*G.value)/(c.value**3), aest[0], scdata[noi], scdata[2])
@@ -255,9 +256,9 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
                 opout[row,22] = DQmax
 
                 #CHECK IF DQ LARGE ENOUGH - IF NOT THEN ANALYSE WITH FUNDAMENTAL MODE
-
+                
                 fund = 0
-                if m2==1 or m1==1:
+                if m2==1 or m1==1: # thresholds
                     opout[row,23] = DQmax-20
                     if DQmax<20:
                         fund = 1
@@ -304,7 +305,7 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
                 
                 opout[row,24] = fund
                 
-                if fund==1:
+                if fund==1: # if below threshold, assume one mode - Kerr method
                     mode = np.array([[2,2,0]])
                     
                     #CALCULATING FREQUNCY AND DAMPING TIME FOR RANGE OF MASSES AND SPINS
@@ -332,7 +333,7 @@ while y<3:      #DO FOR HALF AMPLITUDE AND STANDARD
                     Mmax = Mmat(mode, fest, taest, scdata[2])
                     Nmax = Nmat(mode, scdata[noi], fest, taest, scdata[2])
                     
-                    ampest1 = (la.inv(Mmax)@Nmax)[:,0]
+                    ampest1 = (la.inv(Mmax)@Nmax)[:,0] # amplitude estimate
                     
                     #DIFFERENCE STATISTIC
                     Qmax = np.max(Q)
@@ -413,7 +414,7 @@ while z<len(dsnrran):
         noisy = sigscale + noise #noisy signal
         scdata = np.array([sigscale, noisy, t])
         
-        #SEARCHING FOR WHICH MODES TO USE AS FILTER
+        #SEARCHING FOR WHICH MODES TO USE AS FILTER - agnostic method
     
         #CALCULATE Q
         Q = Qft(fran, taran, scdata[noi], scdata[2])
@@ -445,7 +446,7 @@ while z<len(dsnrran):
         opout[row,8] = ampest0[1]
         opout[row,9] = ampest0[3]
 
-        #FIGURE OPUT HOW TO ASSIGN f AND tau TO MODES
+        #ASSIGN f AND tau TO MODES
 
         f1diff = abs(f1-f)
         f2diff = abs(f2-f)
@@ -493,7 +494,7 @@ while z<len(dsnrran):
         opout[row,12] = m1
         opout[row,13] = m2
         
-        #ANALYSE WITH THESE MODES FOR PARAMETERS
+        #ANALYSE WITH THESE MODES FOR PARAMETERS - Kerr method
 
         #CALCULATING FREQUNCY AND DAMPING TIME FOR RANGE OF MASSES AND SPINS
         fran1, taran1 = ftran(mode,Msran,aBHran)
